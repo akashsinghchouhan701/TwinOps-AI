@@ -1,0 +1,34 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: twinops-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: twinops
+      POSTGRES_PASSWORD: twinops_dev_password
+      POSTGRES_DB: twinops
+    ports:
+      - "5432:5432"
+    volumes:
+      - twinops_pg_data:/var/lib/postgresql/data
+      - ./schema.sql:/docker-entrypoint-initdb.d/01_schema.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U twinops -d twinops"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  chromadb:
+    image: chromadb/chroma:0.5.20
+    container_name: twinops-chromadb
+    restart: unless-stopped
+    ports:
+      - "8001:8000"
+    volumes:
+      - twinops_chroma_data:/chroma/chroma
+
+volumes:
+  twinops_pg_data:
+  twinops_chroma_data:
